@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unity Crypto</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0b0e11;
+color:white;
+}
+
+/* INTRO */
+
+.intro{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#0b0e11;
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:1000;
+animation:hideIntro 3s forwards;
+animation-delay:3s;
+}
+
+.logo{
+font-size:45px;
+font-weight:bold;
+animation:glow 2s infinite;
+}
+
+.logo span{
+color:#f0b90b;
+}
+
+@keyframes glow{
+0%{text-shadow:0 0 10px #f0b90b}
+50%{text-shadow:0 0 25px #f0b90b}
+100%{text-shadow:0 0 10px #f0b90b}
+}
+
+@keyframes hideIntro{
+to{opacity:0;visibility:hidden;}
+}
+
+/* LOGIN */
+
+.login{
+max-width:400px;
+margin:80px auto;
+background:linear-gradient(135deg,#1e2530,#0b0e11);
+padding:25px;
+border-radius:12px;
+}
+
+.login input{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:#0b0e11;
+border:none;
+border-radius:6px;
+color:white;
+}
+
+/* BUTTONS */
+
+button{
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:8px;
+background:#f0b90b;
+font-weight:bold;
+cursor:pointer;
+}
+
+.logout{
+background:#f6465d;
+}
+
+.okbtn{
+background:#0ecb81;
+}
+
+.copybtn{
+background:#1e2329;
+color:white;
+padding:4px 8px;
+margin-left:6px;
+font-size:11px;
+}
+
+/* APP */
+
+.app{
+display:none;
+}
+
+.container{
+display:flex;
+min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:220px;
+background:linear-gradient(180deg,#161a1e,#0b0e11);
+padding:20px;
+}
+
+.sidebar h2{
+color:#f0b90b;
+}
+
+.menu button{
+width:100%;
+margin-top:10px;
+background:#161a1e;
+color:white;
+}
+
+/* CONTENT */
+
+.content{
+flex:1;
+padding:20px;
+}
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CARDS */
+
+.card{
+background:#161a1e;
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+/* COINS */
+
+.coin{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:10px;
+margin-top:10px;
+background:#1e2329;
+border-radius:8px;
+}
+
+/* LOADER */
+
+.loader{
+border:4px solid #333;
+border-top:4px solid #f0b90b;
+border-radius:50%;
+width:40px;
+height:40px;
+animation:spin 1s linear infinite;
+margin:auto;
+}
+
+@keyframes spin{
+0%{transform:rotate(0)}
+100%{transform:rotate(360deg)}
+}
+
+/* RECEIPT */
+
+.receipt{
+background:#0b0e11;
+border:1px solid #2b3139;
+padding:20px;
+border-radius:12px;
+margin-top:20px;
+font-size:14px;
+}
+
+.receipt h3{
+color:#f0b90b;
+margin-top:0;
+}
+
+.receipt-row{
+display:flex;
+justify-content:space-between;
+padding:10px 0;
+border-bottom:1px solid #1e2329;
+}
+
+.receipt-row:last-child{
+border-bottom:none;
+}
+
+/* VERIFYING STATUS */
+
+.verifying{
+color:#f0b90b;
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.verify-icon{
+width:16px;
+height:16px;
+border-radius:50%;
+border:3px solid #333;
+border-top:3px solid #f0b90b;
+animation:spin 1s linear infinite;
+}
+
+/* PENDING STATUS */
+
+.pending{
+color:orange;
+display:flex;
+align-items:center;
+gap:8px;
+}
+
+.pending-icon{
+width:16px;
+height:16px;
+border-radius:50%;
+background:orange;
+box-shadow:0 0 8px orange;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+.container{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+display:flex;
+overflow:auto;
+}
+
+.menu{
+display:flex;
+gap:10px;
+}
+
+.menu button{
+width:auto;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="intro">
+<div class="logo">UNITY <span>CRYPTO GIVEAWAY</span></div>
+</div>
+
+<div class="login" id="loginBox">
+
+<h2>Login</h2>
+
+<input id="email" placeholder="Enter Email">
+
+<button onclick="requestOTP()">Request Code</button>
+
+<input id="Code" placeholder="Enter Code">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+<div class="app" id="app">
+
+<div class="container">
+
+<div class="sidebar">
+
+<h2>Unity Crypto</h2>
+
+<div class="menu">
+
+<button onclick="showPage('dashboard')">Dashboard</button>
+<button onclick="showPage('wallet')">Wallet</button>
+<button onclick="showPage('charts')">Charts</button>
+<button onclick="showPage('spot')">Spot</button>
+<button onclick="showPage('transactions')">Transactions</button>
+<button class="logout" onclick="logout()">Logout</button>
+
+</div>
+</div>
+
+<div class="content">
+
+<!-- DASHBOARD -->
+
+<div class="page active" id="dashboard">
+
+<div class="card">
+<h3>Total Balance</h3>
+<h1>$<span id="balance">100000</span></h1>
+</div>
+
+<div class="card">
+<h3>Market Prices</h3>
+
+<div class="coin">
+<span>BTC Price</span>
+<span>$<span id="btcPrice">Loading...</span></span>
+</div>
+
+<div class="coin">
+<span>ETH Price</span>
+<span>$<span id="ethPrice">Loading...</span></span>
+</div>
+
+</div>
+
+<div class="card">
+<h3>Quick Actions</h3>
+<button onclick="deposit()">Deposit</button>
+<button onclick="showPage('wallet')">Withdraw</button>
+<div id="depositLoader"></div>
+</div>
+
+</div>
+
+<!-- WALLET -->
+
+<div class="page" id="wallet">
+
+<div class="card">
+
+<h3>Withdraw Crypto</h3>
+
+<select id="coin">
+<option value="usdt">USDT</option>
+<option value="btc">BTC</option>
+</select>
+
+<select id="network">
+<option>TRC20</option>
+<option>ERC20</option>
+<option>BEP20</option>
+</select>
+
+<input id="address" placeholder="Wallet Address">
+
+<input id="amount" placeholder="Amount">
+
+<button onclick="withdraw()">Submit Withdrawal</button>
+
+</div>
+
+<div id="receipt"></div>
+
+</div>
+
+<!-- CHARTS -->
+
+<div class="page" id="charts">
+
+<div class="card">
+
+<h3>Live Market</h3>
+
+<div class="coin">
+<span>Bitcoin</span>
+<span>$<span id="btcChart">Loading...</span></span>
+</div>
+
+<div class="coin">
+<span>Ethereum</span>
+<span>$<span id="ethChart">Loading...</span></span>
+</div>
+
+</div>
+
+</div>
+
+<!-- SPOT -->
+
+<div class="page" id="spot">
+
+<div class="card">
+
+<h3>Spot Assets</h3>
+
+<div class="coin">
+<span>BTC</span>
+<span>0.00 BTC</span>
+</div>
+
+<div class="coin">
+<span>ETH</span>
+<span>0.00 ETH</span>
+</div>
+
+<div class="coin">
+<span>USDT</span>
+<span>0.00 USDT</span>
+</div>
+
+</div>
+
+</div>
+
+<!-- TRANSACTIONS -->
+
+<div class="page" id="transactions">
+
+<div class="card">
+
+<h3>Transaction History</h3>
+
+<div id="txHistory"></div>
+
+</div>
+
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+
+let balance=100000
+let generatedCode=""
+let transactions=[]
+
+function generateTXID(){
+let chars="abcdef0123456789"
+let hash=""
+for(let i=0;i<64;i++){
+hash+=chars[Math.floor(Math.random()*chars.length)]
+}
+return hash
+}
+
+function copyText(text){
+navigator.clipboard.writeText(text)
+alert("Copied")
+}
+
+function requestOTP(){
+generatedCode=Math.floor(100000+Math.random()*900000)
+alert("Email Code: "+generatedCode)
+}
+
+function login(){
+
+let Code=document.getElementById("Code").value
+
+if(Code==generatedCode){
+document.getElementById("loginBox").style.display="none"
+document.getElementById("app").style.display="block"
+}
+
+else{
+alert("Wrong Code")
+}
+
+}
+
+function logout(){
+document.getElementById("app").style.display="none"
+document.getElementById("loginBox").style.display="block"
+}
+
+function showPage(page){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+document.getElementById(page).classList.add("active")
+}
+
+function deposit(){
+
+let loader=document.getElementById("depositLoader")
+
+loader.innerHTML="<div class='loader'></div>"
+
+setTimeout(()=>{
+balance+=5000
+document.getElementById("balance").innerText=balance
+loader.innerHTML=""
+alert("Deposit Successful")
+},4000)
+
+}
+
+/* LIVE PRICES */
+
+async function loadPrices(){
+
+let res=await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd")
+
+let data=await res.json()
+
+document.getElementById("btcPrice").innerText=data.bitcoin.usd
+document.getElementById("ethPrice").innerText=data.ethereum.usd
+
+document.getElementById("btcChart").innerText=data.bitcoin.usd
+document.getElementById("ethChart").innerText=data.ethereum.usd
+
+}
+
+setInterval(loadPrices,5000)
+loadPrices()
+
+function withdraw(){
+
+let coin=document.getElementById("coin").value
+let network=document.getElementById("network").value
+let address=document.getElementById("address").value
+let amount=parseFloat(document.getElementById("amount").value)
+
+if(amount>balance){
+alert("Insufficient Balance")
+return
+}
+
+balance-=amount
+document.getElementById("balance").innerText=balance
+
+let txid=generateTXID()
+
+let receiptBox=document.getElementById("receipt")
+
+receiptBox.innerHTML=`
+
+<div class="receipt">
+
+<h3>Transfer Submitted</h3>
+
+<div class="receipt-row">
+<span>Coin</span>
+<span>${coin.toUpperCase()}</span>
+</div>
+
+<div class="receipt-row">
+<span>Network</span>
+<span>${network}</span>
+</div>
+
+<div class="receipt-row">
+<span>Wallet</span>
+<span>${address} <button class="copybtn" onclick="copyText('${address}')">Copy</button></span>
+</div>
+
+<div class="receipt-row">
+<span>Amount</span>
+<span>$${amount}</span>
+</div>
+
+<div class="receipt-row">
+<span>TXID</span>
+<span>${txid.slice(0,20)}... <button class="copybtn" onclick="copyText('${txid}')">Copy</button></span>
+</div>
+
+<div class="receipt-row">
+<span>Status</span>
+<span class="verifying">
+<div class="verify-icon"></div>
+Verifying Transfer
+</span>
+</div>
+
+</div>
+`
+
+setTimeout(()=>{
+
+receiptBox.innerHTML=`
+
+<div class="receipt">
+
+<h3>Transfer Submitted</h3>
+
+<div class="receipt-row">
+<span>Coin</span>
+<span>${coin.toUpperCase()}</span>
+</div>
+
+<div class="receipt-row">
+<span>Network</span>
+<span>${network}</span>
+</div>
+
+<div class="receipt-row">
+<span>Wallet</span>
+<span>${address} <button class="copybtn" onclick="copyText('${address}')">Copy</button></span>
+</div>
+
+<div class="receipt-row">
+<span>Amount</span>
+<span>$${amount}</span>
+</div>
+
+<div class="receipt-row">
+<span>TXID</span>
+<span>${txid.slice(0,20)}... <button class="copybtn" onclick="copyText('${txid}')">Copy</button></span>
+</div>
+
+<div class="receipt-row">
+<span>Status</span>
+<span class="pending">
+<div class="pending-icon"></div>
+Pending Blockchain Binance Confirmation fee
+</span>
+<span class="fee"> 700.00 USDT </span>
+</div>
+
+<button class="okbtn" onclick="document.getElementById('receipt').innerHTML=''">OK</button>
+
+</div>
+`
+
+},4000)
+
+transactions.push({coin,amount,address,txid})
+updateHistory()
+
+}
+
+function updateHistory(){
+
+let box=document.getElementById("txHistory")
+
+box.innerHTML=""
+
+transactions.forEach(tx=>{
+
+box.innerHTML+=`
+
+<div class="coin">
+<span>${tx.coin.toUpperCase()} - $${tx.amount}</span>
+<span>${tx.txid.slice(0,12)}...</span>
+</div>
+
+`
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
